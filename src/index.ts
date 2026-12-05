@@ -11,7 +11,8 @@ async function main(): Promise<void> {
   // Server runs until the client closes stdin.
 }
 
-main().catch((err) => {
-  console.error("[personal-outlook-mcp] fatal:", err);
+main().catch((err: unknown) => {
+  const raw = err instanceof Error ? err.message : String(err);
+  console.error("[personal-outlook-mcp] fatal:", raw.replace(/\r|\n/g, " "));
   process.exit(1);
 });
