@@ -2,7 +2,7 @@
 // Copyright (C) 2026 jaingxyz
 import { z } from "zod";
 import { mkdir, writeFile } from "node:fs/promises";
-import { resolve, join } from "node:path";
+import { dirname, resolve, join } from "node:path";
 import { homedir } from "node:os";
 import { graph } from "../graph.js";
 
@@ -83,9 +83,14 @@ export async function downloadAttachment(
   const safeName = sanitizeFilename(
     input.filename ?? (att.name as string) ?? "attachment",
   );
-  const dir = expandHome(input.destDir ?? DEFAULT_DOWNLOAD_DIR);
+  const dir = resolve(expandHome(input.destDir ?? DEFAULT_DOWNLOAD_DIR));
   await mkdir(dir, { recursive: true });
   const fullPath = resolve(dir, safeName);
+  if (dirname(fullPath) !== dir) {
+    throw new Error(
+      "Refusing to write attachment outside destination directory.",
+    );
+  }
   await writeFile(fullPath, buffer);
 
   return {
@@ -98,10 +103,12 @@ export async function downloadAttachment(
 }
 
 export function sanitizeFilename(name: string): string {
-  // Strip path separators and control chars; the control-char range is the
-  // point of this regex.
+  // Strip path separators and control chars (including DEL); collapse dot-only
+  // names ("." / "..") so path.resolve(dir, safeName) never escapes dir.
   // eslint-disable-next-line no-control-regex
-  return name.replace(/[/\\\x00-\x1f]+/g, "_").trim() || "attachment";
+  const cleaned = name.replace(/[/\\\x00-\x1f\x7f]+/g, "_").trim();
+  if (!cleaned || /^\.+$/.test(cleaned)) return "attachment";
+  return cleaned;
 }
 
 export function expandHome(p: string): string {

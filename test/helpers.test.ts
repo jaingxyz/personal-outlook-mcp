@@ -108,9 +108,12 @@ describe("sanitizeFilename", () => {
     );
   });
 
-  it("returns 'attachment' for empty or whitespace-only names", () => {
+  it("returns 'attachment' for empty, whitespace-only, or dot-only names", () => {
     expect(sanitizeFilename("")).toBe("attachment");
     expect(sanitizeFilename("   ")).toBe("attachment");
+    expect(sanitizeFilename(".")).toBe("attachment");
+    expect(sanitizeFilename("..")).toBe("attachment");
+    expect(sanitizeFilename("...")).toBe("attachment");
   });
 });
 

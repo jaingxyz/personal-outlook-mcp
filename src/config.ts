@@ -74,10 +74,20 @@ function required(name: string): string {
   return v;
 }
 
+function resolveTenant(): string {
+  const tenant = (process.env.AZURE_TENANT || "consumers").trim();
+  if (!/^[a-zA-Z0-9.-]+$/.test(tenant)) {
+    throw new Error(
+      `Invalid AZURE_TENANT "${tenant}": expected consumers, common, organizations, or a tenant domain/GUID.`,
+    );
+  }
+  return tenant;
+}
+
 export const config = {
   version: readVersion(),
   clientId: required("AZURE_CLIENT_ID"),
-  tenant: process.env.AZURE_TENANT || "consumers",
+  tenant: resolveTenant(),
   scopes: [
     "Mail.ReadWrite",
     "Mail.Send",
@@ -85,7 +95,9 @@ export const config = {
     "User.Read",
     "offline_access",
   ],
-  defaultTimeZone: process.env.PERSONAL_OUTLOOK_TZ || "America/Los_Angeles",
+  defaultTimeZone: (
+    process.env.PERSONAL_OUTLOOK_TZ || "America/Los_Angeles"
+  ).replace(/["\r\n]/g, ""),
   keychainService: "personal-outlook-mcp",
   keychainAccount: "msal-cache",
 };

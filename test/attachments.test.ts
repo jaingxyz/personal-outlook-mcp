@@ -124,4 +124,24 @@ describe("attachment tools", () => {
     expect(out.name).toBe("subdir_escape.txt");
     expect(out.path).toBe(join(tmp, "subdir_escape.txt"));
   });
+
+  it("downloadAttachment blocks '..' filename traversal into parent directory", async () => {
+    const { downloadAttachment } = await import("../src/tools/attachments.js");
+    mock.responses.push({
+      method: "get",
+      value: {
+        "@odata.type": "#microsoft.graph.fileAttachment",
+        name: "..",
+        contentType: "text/plain",
+        contentBytes: Buffer.from("x").toString("base64"),
+      },
+    });
+    const out = (await downloadAttachment({
+      messageId: "m1",
+      attachmentId: "a1",
+      destDir: tmp,
+    })) as Record<string, unknown>;
+    expect(out.name).toBe("attachment");
+    expect(out.path).toBe(join(tmp, "attachment"));
+  });
 });
