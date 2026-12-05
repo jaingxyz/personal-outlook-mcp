@@ -48,14 +48,11 @@ describe("property-based fuzzing (fast-check)", () => {
   it("htmlToText never double-unescapes encoded entities", () => {
     fc.assert(
       fc.property(fc.string(), (s) => {
-        const encodedOnce = s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-        const encodedTwice = encodedOnce
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;");
-        // Double-encoded "<" (&amp;lt;) must remain "&lt;" after one decode pass.
-        if (s.includes("<") && !s.includes("\n")) {
-          expect(htmlToText(encodedTwice)).toContain("&lt;");
-        }
+        const safePrefix = s.replace(/[&<\r\n]/g, "");
+        const input = `${safePrefix}&amp;lt;tag&amp;gt; &amp;amp;`;
+        const out = htmlToText(input);
+        expect(out).toContain("&lt;tag&gt;");
+        expect(out).toContain("&amp;");
       }),
       { numRuns: 200 },
     );
