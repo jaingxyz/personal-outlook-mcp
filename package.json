@@ -1,6 +1,6 @@
 {
   "name": "@jaingxyz/personal-outlook-mcp",
-  "version": "0.1.5",
+  "version": "0.2.0",
   "private": true,
   "description": "Model Context Protocol server for a personal Outlook (consumer Microsoft account) inbox and calendar, via Microsoft Graph. Stdio transport, MSAL device-code auth, OS-keyring token cache.",
   "type": "module",
